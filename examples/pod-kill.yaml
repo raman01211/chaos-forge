@@ -1,0 +1,27 @@
+name: pod-kill-validation
+description: "Validate application auto-recovery from pod termination"
+duration: 60
+rollback_on_failure: true
+blast_radius: "single-pod"
+
+target:
+  namespace: production
+  label_selector: "app=api"
+
+faults:
+  - type: pod-kill
+
+probes:
+  - type: http
+    name: api-health
+    config:
+      url: "http://api:8080/health"
+      expected_status: 200
+    timeout_seconds: 5
+
+  - type: k8s
+    name: pod-running
+    config:
+      resource_type: pod
+      label_selector: "app=api"
+      expected_count: 3

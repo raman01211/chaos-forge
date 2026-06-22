@@ -1,0 +1,31 @@
+name: network-latency-test
+description: "Inject network latency between services"
+duration: 120
+rollback_on_failure: true
+
+target:
+  namespace: production
+  resource_name: api-server-0
+  container_name: app
+
+faults:
+  - type: network-latency
+    config:
+      latency_ms: 2000
+
+  - type: cpu-stress
+    config:
+      cpu_cores: 2
+
+probes:
+  - type: http
+    name: health-check
+    config:
+      url: "http://api-server-0:8080/health"
+      expected_status: 200
+
+  - type: slo
+    name: p99-latency
+    config:
+      sli_name: http_request_duration_p99
+      threshold_ms: 5000
